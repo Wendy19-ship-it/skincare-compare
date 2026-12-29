@@ -185,6 +185,50 @@ function mergeProducts(existing, incoming) {
   return order.map(function (id) { return byId[id]; });
 }
 
+/* Built-in default product photos, matched by brand + name keywords.
+   Records imported from elsewhere may have an empty imageUrl; these public
+   product photos fill in automatically so no re-import is needed.
+   A user-set imageUrl always wins, and the brand-initial avatar remains
+   the fallback if a photo fails to load. Most specific entries first. */
+var DEFAULT_PRODUCT_IMAGES = [
+  { brand: "玉泽", keywords: ["油敏霜", "清透保湿霜"],
+    url: "https://down-my.img.susercontent.com/file/sg-11134201-7qvfu-lhit2eol2vnx19" },
+  { brand: "玉泽", keywords: ["神经酰胺调理乳", "调理乳"],
+    url: "https://img06.weeecdn.com/item/image/358/253/5C894BA5FE6E7CD3.png.jpeg" },
+  { brand: "优斐斯", keywords: ["3%", "3％"],
+    url: "https://cdn.yamibuy.net/item/6109b8340c0a8dab8bc7f566b931babd_757x757.webp" },
+  { brand: "理肤泉", keywords: ["安心乳"],
+    url: "https://down-sg.img.susercontent.com/file/sg-11134201-7renp-m8ohfthns7nk6e@resize_w1920_nl.webp" },
+  { brand: "雅漾", keywords: ["特护乳", "舒缓保湿乳"],
+    url: "https://pic.taiwanren.cc/pchomepic/DDAFVF/DDAFS9-A900GLHUJ/000002_1692672799.jpg" },
+  { brand: "冰溪", keywords: ["皮肤屏障修护乳", "修护乳"],
+    url: "https://img.alicdn.com/bao/uploaded/O1CN01zVJRww1Dal1tzVVmK_!!6000000000233-0-yinhe.jpg" },
+  { brand: "优色林", keywords: ["舒安霜"],
+    url: "https://m.media-amazon.com/images/I/51OFc538sEL._SL1180_.jpg" }
+];
+
+function defaultProductImage(p) {
+  var brand = (p && p.brand ? String(p.brand) : "").trim();
+  var name = (p && p.name ? String(p.name) : "").trim();
+  if (!brand || !name) return "";
+  for (var i = 0; i < DEFAULT_PRODUCT_IMAGES.length; i++) {
+    var entry = DEFAULT_PRODUCT_IMAGES[i];
+    if (brand !== entry.brand &&
+        brand.indexOf(entry.brand) === -1 &&
+        entry.brand.indexOf(brand) === -1) continue;
+    for (var j = 0; j < entry.keywords.length; j++) {
+      if (name.indexOf(entry.keywords[j]) !== -1) return entry.url;
+    }
+  }
+  return "";
+}
+
+/* The photo to render: the user's own imageUrl first, then the default. */
+function resolvedImageUrl(p) {
+  if (p && p.imageUrl) return p.imageUrl;
+  return defaultProductImage(p);
+}
+
 if (typeof module !== "undefined" && module.exports) {
   module.exports = {
     STATUSES: STATUSES, REPURCHASE: REPURCHASE, SCORE_FIELDS: SCORE_FIELDS,
@@ -192,7 +236,9 @@ if (typeof module !== "undefined" && module.exports) {
     effectiveExpiry: effectiveExpiry, daysUntil: daysUntil, isExpiringSoon: isExpiringSoon,
     unitPrices: unitPrices, compositeScore: compositeScore, totalSpend: totalSpend,
     splitIngredients: splitIngredients, normalizeProduct: normalizeProduct,
-    makeBackup: makeBackup, validateBackup: validateBackup, mergeProducts: mergeProducts
+    makeBackup: makeBackup, validateBackup: validateBackup, mergeProducts: mergeProducts,
+    DEFAULT_PRODUCT_IMAGES: DEFAULT_PRODUCT_IMAGES,
+    defaultProductImage: defaultProductImage, resolvedImageUrl: resolvedImageUrl
   };
 }
 
@@ -346,8 +392,9 @@ if (typeof document !== "undefined") {
   /* ---------- cards ---------- */
   function avatarHtml(p) {
     var initial = esc((p.brand || p.name || "护").trim().charAt(0) || "护");
-    var img = p.imageUrl
-      ? '<img src="' + esc(p.imageUrl) + '" alt="" loading="lazy" onerror="this.remove()">'
+    var src = resolvedImageUrl(p);
+    var img = src
+      ? '<img src="' + esc(src) + '" alt="" loading="lazy" onerror="this.remove()">'
       : "";
     return '<div class="avatar" aria-hidden="true">' + initial + img + "</div>";
   }

@@ -3,7 +3,7 @@
    Bump CACHE_VERSION on every release so installed phones pick up the update.
    localStorage (the product records) is never touched by cache updates. */
 
-var CACHE_VERSION = "v1";
+var CACHE_VERSION = "v2";
 var SHELL_CACHE = "skincare-shell-" + CACHE_VERSION;
 var IMAGE_CACHE = "skincare-images-" + CACHE_VERSION;
 
