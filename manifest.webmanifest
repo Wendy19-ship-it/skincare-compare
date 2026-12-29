@@ -1,0 +1,37 @@
+{
+  "background_color": "#edf2ea",
+  "categories": [
+    "lifestyle",
+    "productivity"
+  ],
+  "description": "记录护肤品的价格、容量、成分与使用感，离线也能对比。数据只存在你的手机里。",
+  "display": "standalone",
+  "icons": [
+    {
+      "purpose": "any",
+      "sizes": "192x192",
+      "src": "icons/icon.svg",
+      "type": "image/svg+xml"
+    },
+    {
+      "purpose": "any",
+      "sizes": "512x512",
+      "src": "icons/icon.svg",
+      "type": "image/svg+xml"
+    },
+    {
+      "purpose": "maskable",
+      "sizes": "512x512",
+      "src": "icons/icon-maskable.svg",
+      "type": "image/svg+xml"
+    }
+  ],
+  "id": "./",
+  "lang": "zh-CN",
+  "name": "护肤品对比",
+  "orientation": "portrait",
+  "scope": "./",
+  "short_name": "护肤品",
+  "start_url": "./",
+  "theme_color": "#5f7f66"
+}
