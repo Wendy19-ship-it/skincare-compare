@@ -3,7 +3,7 @@
    Bump CACHE_VERSION on every release so installed phones pick up the update.
    localStorage (the product records) is never touched by cache updates. */
 
-var CACHE_VERSION = "v2";
+var CACHE_VERSION = "v3";
 var SHELL_CACHE = "skincare-shell-" + CACHE_VERSION;
 var IMAGE_CACHE = "skincare-images-" + CACHE_VERSION;
 
@@ -62,21 +62,23 @@ self.addEventListener("fetch", function (event) {
     return;
   }
 
-  /* App shell: cache-first, network fallback, offline navigation fallback. */
+  /* App shell: stale-while-revalidate so updates land on the next open,
+     with cache fallback when offline. */
   if (url.origin === self.location.origin) {
     event.respondWith(
       caches.match(request, { ignoreSearch: true }).then(function (cached) {
-        if (cached) return cached;
-        return fetch(request).then(function (response) {
+        var network = fetch(request).then(function (response) {
           if (response && response.ok) {
             var copy = response.clone();
             caches.open(SHELL_CACHE).then(function (cache) { cache.put(request, copy); });
           }
           return response;
         }).catch(function () {
+          if (cached) return cached;
           if (request.mode === "navigate") return caches.match("./index.html");
           return new Response("", { status: 504, statusText: "Offline" });
         });
+        return cached || network;
       })
     );
   }
